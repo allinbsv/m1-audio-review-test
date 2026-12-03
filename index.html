@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#225aca"><meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; media-src blob: data:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>录音听校 · 内部测试</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><script src="review.js" defer></script><script src="core.js" defer></script><script src="exporter.js" defer></script><script src="gestures.js" defer></script><script src="app.js" defer></script></head>
-<body data-build="M1-R4.1"><div class="shell">
+<body data-build="M1-R4.2"><div class="shell">
 <div class="notice">内部测试版 · 请勿导入真实案件录音</div>
 <p id="wechat" class="wechat" hidden>请点右上角 ··· 选择“在浏览器打开”</p>
 <header><button id="back" class="text-button" hidden>返回</button><h1 id="page-title">录音听校</h1></header>
@@ -8,7 +8,7 @@
 <main>
 <section id="home" class="page"><p class="help">微信录音：安卓先下载；苹果先“存储到文件”，再导入。</p><div id="record-list"></div><button id="restore" class="text-button">恢复备份</button></section>
 <section id="listen" class="page" hidden>
-<div class="player"><button id="play" aria-label="播放" class="play">▶</button><div class="track"><label for="progress" class="sr-only">播放进度</label><input id="progress" type="range" min="0" max="1" value="0" step="0.05"><span id="time" class="time">0分0秒</span></div><button id="speed" aria-label="切换播放倍速" class="speed">1.0倍</button></div>
+<div class="player"><button id="play" aria-label="播放" class="play">▶</button><div class="track"><label for="progress" class="sr-only">播放进度</label><input id="progress" type="range" min="0" max="1" value="0" step="0.05"><span id="time" class="time">0分0秒 / 时长待核</span></div><button id="speed" aria-label="切换播放倍速" class="speed">1.0倍</button></div>
 <section id="transcription-steps" class="steps-card" aria-labelledby="transcription-steps-title" hidden><h2 id="transcription-steps-title">这一版不能自动转写</h2><ol><li>到腾讯云语音识别在线体验上传这段录音</li><li>下载识别结果</li><li>点下方按钮导入结果</li></ol></section>
 <div id="listen-tools" class="listen-tools"><button id="import-result" class="text-button">导入转写结果文件</button><span id="heard-count"></span></div>
 <p id="partial" class="warning" hidden>部分文字没有有效时间，不能点句回听。</p>

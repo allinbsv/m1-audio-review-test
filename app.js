@@ -78,8 +78,10 @@ async function importAudio(file){
  records.push(r);await persist(r);await selectRecord(r);
 }
 function updatePlayer(){
- const a=$('audio');$('progress').max=Number.isFinite(a.duration)?a.duration:1;$('progress').value=Number.isFinite(a.currentTime)?a.currentTime:0;
- $('time').textContent=C.formatTime((a.currentTime||0)*1000);$('play').textContent=a.paused?'▶':'Ⅱ';$('play').setAttribute('aria-label',a.paused?'播放':'暂停');
+ const a=$('audio'),durationKnown=Number.isFinite(a.duration)&&a.duration>0;
+ $('progress').max=durationKnown?a.duration:1;$('progress').value=Number.isFinite(a.currentTime)?a.currentTime:0;
+ $('time').textContent=C.formatTime((a.currentTime||0)*1000)+' / '+(durationKnown?C.formatTime(a.duration*1000):'时长待核');
+ $('play').textContent=a.paused?'▶':'Ⅱ';$('play').setAttribute('aria-label',a.paused?'播放':'暂停');
  if(!current)return;let first=-1;
  current.segments.forEach((s,i)=>{
   const hit=C.timed(s)&&a.currentTime*1000>=s.start_ms&&a.currentTime*1000<s.end_ms;
@@ -186,7 +188,7 @@ $('backup-file').onchange=()=>{const f=$('backup-file').files[0];$('backup-file'
 $('play').onclick=async()=>{const a=$('audio');if(!current)return;if(a.paused){try{await a.play();}catch{say('这段录音暂时不能播放，请换浏览器或核对录音格式。');}}else a.pause();updatePlayer();};
 $('progress').oninput=()=>{if(Number.isFinite($('audio').duration))$('audio').currentTime=Number($('progress').value);updatePlayer();};
 $('speed').onclick=()=>{const a=$('audio'),next=({1:1.5,1.5:2,2:1})[a.playbackRate]||1;a.playbackRate=next;$('speed').textContent=next.toFixed(1)+'倍';};
-for(const e of ['timeupdate','play','pause','ended','loadedmetadata'])$('audio').addEventListener(e,updatePlayer);
+for(const e of ['timeupdate','play','pause','ended','loadedmetadata','durationchange','emptied'])$('audio').addEventListener(e,updatePlayer);
 $('cancel-edit').onclick=closeEditor;
 $('editor').addEventListener('cancel',e=>{e.preventDefault();closeEditor();});
 $('editor').addEventListener('close',()=>document.documentElement.classList.remove('edit-open'));
