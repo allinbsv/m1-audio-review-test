@@ -15,15 +15,26 @@ function persist(r){
   if(!db)throw Error('no store');await put(snap);
  });
  saveChain=task;
- return task.then(()=>{storageWarn('');return true;},()=>{storageWarn('未能保存到本机。当前页面内容还在，请立即导出备份，暂勿关闭页面。');return false;});
+ return task.then(()=>{storageWarn('');return true;},()=>{storageWarn(r.segments.length?'未能保存到本机。当前页面内容还在，请立即导出备份，暂勿关闭页面。':'未能保存到本机。请保留手机上的原始录音，暂勿关闭页面。');return false;});
+}
+function awaitingResult(){return !!current&&!current.segments.length;}
+function syncResultState(){
+ const waiting=awaitingResult();
+ $('transcription-steps').hidden=!waiting;
+ $('listen-tools').classList.toggle('awaiting-result',waiting);
+ $('import-result').className=waiting?'primary':'text-button';
+ $('heard-count').hidden=waiting;$('t1-controls').hidden=waiting;
+ $('primary').disabled=busy||((page==='listen'||page==='export')&&waiting);
+ $('primary').textContent=page==='listen'&&waiting?'导出（先导入转写结果）':{home:'导入录音',listen:'去导出',export:'导出给审核'}[page];
 }
 async function work(fn){
  if(busy)return;busy=true;
  document.querySelectorAll('button').forEach(b=>b.disabled=true);
  try{await fn();}catch(e){say(/[\u4e00-\u9fff]/.test(e.message||'')?e.message:'操作未完成，请重试或保留文件供核对。');}
- finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}
+ finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);syncResultState();}
 }
 function setPage(next){
+ if(next==='export'&&(!current||awaitingResult())){say('请先导入转写结果文件，再导出。');return;}
  page=next;['home','listen','export'].forEach(p=>$(p).hidden=p!==page);$('back').hidden=page==='home';
  $('page-title').textContent=page==='home'?'录音听校':(current?.name||'回听核对');
  $('primary').textContent={home:'导入录音',listen:'去导出',export:'导出给审核'}[page];$('all-files').hidden=page!=='home';
@@ -31,7 +42,7 @@ function setPage(next){
  closeEditor();say('');
  if(page!=='listen')$('audio').pause();
  if(page==='home')renderHome();if(page==='listen')renderSentences();if(page==='export')renderExport();
- window.scrollTo(0,0);
+ syncResultState();window.scrollTo(0,0);
 }
 function renderHome(){
  $('record-list').replaceChildren();
@@ -93,7 +104,7 @@ function closeEditor(){
  editing=null;if($('editor').open)$('editor').close();document.documentElement.classList.remove('edit-open');
 }
 function renderSentences(){
- $('sentences').replaceChildren();if(!current)return;
+ $('sentences').replaceChildren();syncResultState();if(!current)return;
  $('partial').hidden=current.resultStatus!=='PARTIAL';$('t1-mode').checked=!!current.t1Mode;counts();
  for(const [i,s]of current.segments.entries()){
   const assessment=C.review(s.text,{t1:!!current.t1Mode});s.hints=assessment.hints;s.review=assessment;
@@ -144,7 +155,7 @@ function scoreCount(){
 }
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 async function exportCurrent(){
- if(!current)return;await saveChain.catch(()=>{});
+ if(!current)return;if(awaitingResult()){say('请先导入转写结果文件，再导出。');return;}await saveChain.catch(()=>{});
  const blob=await M1Export.exportRecord(current);download(blob,'M1_听校备份_'+new Date().toISOString().slice(0,10)+'.zip');say('已生成备份，请确认文件已保存到手机。');
 }
 async function restore(file){

@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='m1-r4-shell-2';
+const CACHE='m1-r41-empty-state';
 const ASSETS=['./','./index.html','./style.css','./core.js','./review.js','./exporter.js','./gestures.js','./app.js','./manifest.webmanifest','./icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
