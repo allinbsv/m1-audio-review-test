@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#225aca"><meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; media-src blob: data:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>录音听校 · 内部测试</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><script src="review.js" defer></script><script src="core.js" defer></script><script src="exporter.js" defer></script><script src="gestures.js" defer></script><script src="app.js" defer></script></head>
+<body><div class="shell">
+<div class="notice">内部测试版 · 请勿导入真实案件录音</div>
+<p id="wechat" class="wechat" hidden>请点右上角 ··· 选择“在浏览器打开”</p>
+<header><button id="back" class="text-button" hidden>返回</button><h1 id="page-title">录音听校</h1></header>
+<div id="storage-warning" class="warning" role="status" hidden></div>
+<div id="message-box" class="message" hidden><p id="message" role="status"></p><button id="retry" class="text-button" hidden>重试</button></div>
+<main>
+<section id="home" class="page"><p class="help">微信录音：安卓先下载；苹果先“存储到文件”，再导入。</p><div id="record-list"></div><button id="restore" class="text-button">恢复备份</button></section>
+<section id="listen" class="page" hidden>
+<div class="player"><button id="play" aria-label="播放" class="play">▶</button><div class="track"><label for="progress" class="sr-only">播放进度</label><input id="progress" type="range" min="0" max="1" value="0" step="0.05"><span id="time" class="time">0分0秒</span></div><button id="speed" aria-label="切换播放倍速" class="speed">1.0倍</button></div>
+<div class="listen-tools"><button id="import-result" class="text-button">导入转写结果文件</button><span id="heard-count"></span></div>
+<p id="partial" class="warning" hidden>部分文字没有有效时间，不能点句回听。</p>
+<label class="t1-switch"><input id="t1-mode" type="checkbox">按 T1 剧本核对</label><div id="sentences"></div>
+<dialog id="editor" class="editor" aria-labelledby="editor-title"><h2 id="editor-title">修改文字</h2><p id="original"></p><label for="new-text">核对后的文字</label><textarea id="new-text" rows="3"></textarea><div><button id="cancel-edit" class="text-button">取消</button><button id="save-edit">保存修改</button></div></dialog>
+</section>
+<section id="export" class="page" hidden><h2>导出给审核</h2><div id="export-summary"></div><p class="help">录音和文字仅存本机；本页不发送录音。请保留原件，并定期导出备份。</p>
+<details id="manual"><summary>T1 人工判分</summary><label>录音版本 <select id="take"><option value="unknown">未指定</option><option value="quiet">安静版</option><option value="noise">噪声版</option></select></label><div id="key-scores"></div><p id="score-count"></p></details>
+</section>
+</main><footer><button id="primary" class="primary">导入录音</button><button id="all-files" class="text-button">显示全部文件</button></footer>
+<input id="audio-file" type="file" accept="audio/*,.m4a,.mp3,.wav,.amr,.aac" hidden><input id="any-file" type="file" hidden><input id="result-file" type="file" accept=".txt,.srt,.vtt,.json,text/plain,application/json" hidden><input id="backup-file" type="file" accept=".zip,application/zip" hidden><audio id="audio" preload="metadata"></audio>
+</div></body></html>
